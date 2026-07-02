@@ -1,14 +1,16 @@
-# PLAN.md — Plan de implementación técnico de ContaVecinos
+# PLAN — Plan de implementación técnico de ContaVecinos
 
 | Campo | Valor |
 |---|---|
+| Release | 1 |
 | Estado | Borrador para revisión |
 | Versión | 0.1 |
 | Fecha | 2026-07-02 |
 | Fuentes | SPEC-001 a SPEC-010 (v1.0, aprobadas) + CLAUDE.md |
 
-Este documento define **fases/hitos**, no tareas. El backlog de tareas por hito
-se derivará en una sesión posterior, hito a hito.
+Este documento define **fases/hitos**, no tareas. El backlog de cada hito se
+deriva en `tasks/TASKS-Hxx.md` (dentro de este mismo directorio de release),
+hito a hito.
 
 ---
 
@@ -432,7 +434,7 @@ corren sobre el compose de producción local desde H10).
 módulos de dominio ~100 %), los 12 CA de SPEC-008 automatizados y en verde,
 cuarentena de flaky a cero (TST-12), y **auditoría de trazabilidad**: recorrer
 la matriz de §3 confirmando que cada ID de requisito tiene código y test que lo
-referencian, actualizando este PLAN.md con el resultado.
+referencian, actualizando este PLAN con el resultado.
 
 **Por qué al final**: no introduce funcionalidad; es la puerta de salida que
 exige CLAUDE.md (Definition of Done) sobre el conjunto.

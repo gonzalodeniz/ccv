@@ -1,18 +1,27 @@
-# ContaVecinos — Paquete de especificaciones (SDD)
+# ContaVecinos (SDD)
 
 Contabilidad web para comunidades de vecinos pequeñas y autogestionadas.
 Alcance derivado del análisis del libro real `Libro_de_Contabilidad_2025.xlsm`
 (comunidad de 3 pisos, partida doble simplificada).
 
-> **Estado del proyecto**: fase de especificación. No existe todavía plan de
-> implementación, backlog de tareas ni código. Siguiente paso del ciclo SDD:
-> derivar el plan a partir de estas SPEC.
+> **Estado del proyecto**: especificaciones aprobadas y plan de la release 1
+> derivado (pendiente de aprobación). No existe todavía código. Siguiente paso
+> del ciclo SDD: aprobar el plan y el backlog de H0, y arrancar el hito H0.
 
-## Contenido
+## Organización documental
+
+| Ruta | Contenido |
+|---|---|
+| `specs/` | Especificaciones normativas (SPEC-001..010), transversales a todas las releases |
+| `releases/release-1/PLAN.md` | Plan de implementación de la release 1 (hitos H0–H12, trazabilidad, decisiones pendientes) |
+| `releases/release-1/tasks/` | Backlogs de tareas por hito (`TASKS-H0.md`, …) |
+| `CLAUDE.md` | Metodología SDD, cadena SPEC → PLAN → TASKS, reglas para agentes y convenciones |
+| `docs/` | Documentación no normativa (ADR, runbook — se puebla a partir del hito H0) |
+
+## Especificaciones
 
 | Fichero | Especificación |
 |---|---|
-| `CLAUDE.md` | Metodología SDD, reglas para agentes y convenciones |
 | `specs/SPEC-001-funcional.md` | Requisitos funcionales (RF) y reglas de negocio |
 | `specs/SPEC-002-dominio.md` | Modelo de dominio y esquema PostgreSQL |
 | `specs/SPEC-003-contrato-api.md` | Contrato REST completo (API-first) |

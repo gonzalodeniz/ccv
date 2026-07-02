@@ -3,9 +3,14 @@
 | Campo | Valor |
 |---|---|
 | Estado | Aprobada |
-| Versión | 1.0 |
+| Versión | 1.1 |
 | Fecha | 2026-07-02 |
 | Dependencias | Todas |
+
+| Versión | Fecha | Cambio | Impacto en otras SPEC |
+|---|---|---|---|
+| 1.0 | 2026-07-02 | Versión inicial aprobada | — |
+| 1.1 | 2026-07-02 | §3: se añade el directorio `releases/` (planes y backlogs por release) a la estructura del repositorio | Ninguno |
 
 ## 1. Stack tecnológico
 
@@ -75,7 +80,11 @@ Reglas:
 ```
 contavecinos/
 ├── CLAUDE.md
-├── specs/                    # Estas especificaciones
+├── specs/                    # Estas especificaciones (transversales a releases)
+├── releases/                 # Un directorio por release: release-N/
+│   └── release-N/
+│       ├── PLAN.md           # Plan de implementación de la release
+│       └── tasks/            # Backlogs por hito: TASKS-Hxx.md
 ├── backend/                  # §2
 ├── frontend/
 ├── deploy/

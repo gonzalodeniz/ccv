@@ -47,6 +47,38 @@ especificación aprobada que la respalde.
 | `specs/SPEC-009-pruebas.md` | Estrategia de tests y cobertura ≥90 % |
 | `specs/SPEC-010-operaciones.md` | Backup/restore, despliegue, observabilidad |
 
+## Estructura documental SDD
+
+La documentación de ingeniería sigue la cadena **SPEC → PLAN → TASKS**:
+
+```
+specs/                        # QUÉ: fuente de verdad normativa, transversal a releases
+  SPEC-001..SPEC-010
+releases/                     # Un directorio por release
+  release-1/
+    PLAN.md                   # CUÁNDO/EN QUÉ ORDEN: hitos H0..Hxx, matriz de
+                              # trazabilidad y puntos de decisión de la release
+    tasks/
+      TASKS-H0.md             # CÓMO: backlog de tareas de un hito (uno por hito)
+docs/                         # Documentación no normativa (ADR en docs/adr/, runbook…)
+```
+
+Reglas de la cadena:
+
+1. Un `PLAN.md` por release en `releases/release-N/`; un `TASKS-Hxx.md` por
+   hito en `releases/release-N/tasks/`. Ambos llevan cabecera con `Release`,
+   `Estado` y `Fecha`.
+2. Ni el PLAN ni un TASKS pueden introducir requisitos que no existan en una
+   SPEC: si falta información, se crea una tarea "aclarar/actualizar SPEC-xxx"
+   (nunca se asume una solución).
+3. Un TASKS no puede reordenar ni redefinir hitos: eso exige actualizar antes
+   el PLAN de su release, y un cambio de alcance exige actualizar antes la SPEC.
+4. Estados: las SPEC se aprueban antes de derivar el PLAN; el PLAN se aprueba
+   antes de derivar los TASKS; un TASKS se aprueba antes de implementar.
+
+Documento activo actual: `releases/release-1/PLAN.md` (H0–H12) con el backlog
+`releases/release-1/tasks/TASKS-H0.md` pendiente de aprobación.
+
 ## Decisiones clave del stack (resumen, ver SPEC-007)
 
 - **Backend**: Python 3.12 + FastAPI. API-first: toda acción de negocio expone
