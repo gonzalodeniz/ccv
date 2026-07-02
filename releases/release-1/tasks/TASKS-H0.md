@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **Backlog para revisión** — ninguna tarea iniciada |
+| Estado | **En ejecución** — completadas: H0-T01 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -40,8 +40,13 @@ H0-T05 hasta cerrar H0-T02.
 > de aceptación es reproducible por otra persona desde un checkout limpio.
 > Los commits referencian los IDs de requisito de la tarea (convención CLAUDE.md).
 
-### H0-T01 — Estructura del monorepo
+### H0-T01 — Estructura del monorepo ✅
 
+- **Estado**: **Completada** (2026-07-02, commit `433ef7a`). Verificado:
+  árbol conforme a SPEC-007 §3; artefactos de build simulados
+  (`__pycache__`, `node_modules`, `dist`, `.env`, `acme.json`,
+  `test-results`, `.coverage`) todos ignorados con `git check-ignore`;
+  Makefile placeholder falla explícitamente (exit 2) hasta H0-T10.
 - **Descripción**: crear la estructura de directorios de SPEC-007 §3
   (`backend/`, `frontend/`, `deploy/` con subcarpeta `traefik/`, `Makefile`,
   `.env.example`, `.github/workflows/`) con ficheros placeholder mínimos y
