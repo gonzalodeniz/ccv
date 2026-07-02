@@ -1,1 +1,32 @@
+# Datos reales de la comunidad — nunca versionar (RGPD; fuente de la fixture anonimizada, SPEC-009 §4)
 libros-contabilidad/
+
+# Secretos y configuración local (SEC-18) — .env.example sí se versiona
+.env
+.env.*
+!.env.example
+deploy/traefik/acme.json
+
+# Python (backend)
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node (frontend)
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# e2e (Playwright)
+test-results/
+playwright-report/
+
+# SO, editores y configuración local de herramientas
+.DS_Store
+.claude/settings.local.json
