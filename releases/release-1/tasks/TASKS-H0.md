@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T12 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T14 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -307,8 +307,15 @@ H0-T05 hasta cerrar H0-T02.
   configuración.
 - **Estimación**: S · **Tipo**: CI/CD
 
-### H0-T13 — Test de integración de humo con testcontainers
+### H0-T13 — Test de integración de humo con testcontainers ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `666626a`). Verificado con
+  el compose de desarrollo **parado**: `make test` levanta su propio
+  PostgreSQL 16 (testcontainers) y el test recorre el ciclo completo
+  contra BD real (503 pending → upgrade head → 200 → downgrade base →
+  503). Fixture `conexion_bd` con transacción + rollback (TST-06) probada
+  con test de no-persistencia independiente del orden. 20 tests en total,
+  cobertura 100 %. pytest-asyncio (modo auto) añadido como dep de dev.
 - **Descripción**: primer test de integración con **PostgreSQL real efímero**
   (testcontainers, nunca SQLite — TST-05): arranca la app, aplica las
   migraciones de H0-T04 y verifica `/health/ready` (503 antes de migrar, 200
@@ -322,8 +329,16 @@ H0-T05 hasta cerrar H0-T02.
   compose de desarrollo.
 - **Estimación**: M · **Tipo**: CI/CD
 
-### H0-T14 — e2e de humo con Playwright sobre compose efímero
+### H0-T14 — e2e de humo con Playwright sobre compose efímero ✅
 
+- **Estado**: **Completada** (2026-07-03, commits `f42ef40` + `c61ea31`).
+  Verificado: `make test-e2e` (up --build --wait con healthchecks y job
+  migrate → Playwright → down incluso en fallo) ejecutado **dos veces
+  consecutivas** en verde (1 passed) y sin contenedores residuales. El
+  humo comprueba vía Traefik que la página carga y que el backend está
+  disponible. Chromium headless shell instalado; vitest restringido a
+  src/ para no colisionar con e2e/. Con esto queda también completada la
+  verificación pendiente del objetivo `test-e2e` de H0-T10.
 - **Descripción**: configurar Playwright y un único e2e de humo: levantar el
   stack compose efímero, abrir `http://localhost`, comprobar que la página
   placeholder carga y que muestra el backend como disponible. Cablearlo a
