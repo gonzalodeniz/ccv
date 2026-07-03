@@ -1,0 +1,164 @@
+# Pipeline CI de ContaVecinos (SPEC-009 §5, TST-11, SEC-26).
+# Orden de puertas: lint → unit → integración → cobertura → auditoría →
+# build → e2e. Ningún merge a main con el pipeline en rojo (TST-11:
+# protección de rama configurada en GitHub). Job nocturno (k6,
+# schemathesis): H10.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint (ruff, mypy --strict, eslint, prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Backend — ruff y mypy
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run ruff check src migrations tests
+          uv run ruff format --check src migrations tests
+          uv run mypy
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend — eslint y prettier
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+
+  test-unit:
+    name: Tests unitarios
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Backend — pytest tests/unit
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run pytest tests/unit --no-cov
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend — vitest
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+
+  test-integracion:
+    name: Tests de integración (testcontainers PostgreSQL 16)
+    needs: test-unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: pytest tests/integration contra PostgreSQL real
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run pytest tests/integration --no-cov
+
+  cobertura:
+    name: Cobertura combinada ≥ 90 % (TST-01/02)
+    needs: test-integracion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Backend — pytest con fail_under=90 (líneas y ramas)
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend — vitest coverage con threshold 90
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run coverage
+
+  auditoria:
+    name: Auditoría de dependencias e imágenes (SEC-26)
+    needs: cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: pip-audit
+        working-directory: backend
+        run: uvx pip-audit
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: npm audit (nivel crítico)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --audit-level=critical
+      - name: Build de imágenes para escaneo
+        run: docker compose -f deploy/docker-compose.yml build
+      - name: trivy — crítica sin mitigar bloquea (--ignore-unfixed)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --severity CRITICAL --ignore-unfixed --exit-code 1 --quiet contavecinos-backend:dev
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --severity CRITICAL --ignore-unfixed --exit-code 1 --quiet contavecinos-frontend:dev
+
+  build:
+    name: Build de imágenes (registro de tamaño, PERF-11)
+    needs: auditoria
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make build
+        run: docker compose -f deploy/docker-compose.yml build
+      - name: Tamaño del backend ≤ 300 MiB (PERF-11)
+        run: |
+          SIZE=$(docker image inspect contavecinos-backend:dev --format '{{.Size}}')
+          MIB=$((SIZE / 1048576))
+          echo "Imagen backend: ${MIB} MiB (límite 300 MiB)"
+          test "$MIB" -le 300
+          SIZE_F=$(docker image inspect contavecinos-frontend:dev --format '{{.Size}}')
+          echo "Imagen frontend: $((SIZE_F / 1048576)) MiB"
+
+  e2e:
+    name: e2e de humo (Playwright sobre compose efímero)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar .env efímero de CI desde .env.example
+        run: |
+          PASS=$(openssl rand -hex 24)
+          sed "s/<GENERAR>/$PASS/g" .env.example > .env
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar Playwright + chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: make test-e2e (up --wait → playwright → down)
+        run: make test-e2e
