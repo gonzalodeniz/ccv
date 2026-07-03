@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T14 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T14, H0-T16, H0-T17 · en verificación: H0-T15 (GitHub) |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -350,8 +350,17 @@ H0-T05 hasta cerrar H0-T02.
   lo destruye, dejando el entorno limpio (re-ejecutable dos veces seguidas).
 - **Estimación**: M · **Tipo**: CI/CD
 
-### H0-T15 — Pipeline CI completo con puertas bloqueantes
+### H0-T15 — Pipeline CI completo con puertas bloqueantes 🔶
 
+- **Estado**: **Implementada, verificación pendiente en GitHub** (2026-07-03,
+  commit `d16bb30`). El workflow sigue el orden exacto de SPEC-009 §5 con 7
+  jobs encadenados e incluye la puerta de tamaño de imagen ≤300 MiB
+  (PERF-11, pendiente de T06). YAML validado y etapas unit/integración
+  simuladas en local (17 + 3 tests en verde con --no-cov; la cobertura la
+  aporta el job dedicado). **Pendiente (lo ejecuta el propietario, que
+  gestiona GitHub manualmente)**: push del repo, primera ejecución en verde
+  sobre main y protección de rama (TST-11). No se marca completada hasta
+  confirmar ambos.
 - **Descripción**: `.github/workflows/ci.yml` con el orden exacto de SPEC-009
   §5: lint (ruff, mypy --strict, eslint, prettier --check) → tests unitarios
   backend+frontend → integración (testcontainers) → cobertura combinada
@@ -367,8 +376,13 @@ H0-T05 hasta cerrar H0-T02.
   prueba queda bloqueado para merge.
 - **Estimación**: L · **Tipo**: CI/CD
 
-### H0-T16 — Registrar ADR-01..04 como documentos del repositorio
+### H0-T16 — Registrar ADR-01..04 como documentos del repositorio ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `f73d802`). Los 4 ADR en
+  `docs/adr/` con formato estándar, índice con convención para futuros ADR
+  y referencias cruzadas a SPEC-007 §7; revisada la coherencia con el texto
+  vigente de la SPEC (ninguna contradicción). ADR-04 anotado "en
+  observación" por A-09.
 - **Descripción**: crear `docs/adr/` con los cuatro ADR ya decididos y
   resumidos en SPEC-007 §7 (ADR-01 sesiones server-side, ADR-02 PostgreSQL,
   ADR-03 monorepo, ADR-04 sin Redis inicial), en formato ADR estándar
@@ -382,8 +396,14 @@ H0-T05 hasta cerrar H0-T02.
   contradice el texto vigente de la SPEC.
 - **Estimación**: S · **Tipo**: documentación
 
-### H0-T17 — Documentación de arranque y convención de versionado
+### H0-T17 — Documentación de arranque y convención de versionado ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `98097f1`). README con
+  sección de desarrollo (requisitos, arranque, URLs, comandos) enlazando la
+  documentación SDD sin duplicarla; CHANGELOG.md con `[Unreleased]` y
+  convención SemVer (OPS-16). El flujo `.env.example → make up` ya quedó
+  validado desde cero en H0-T09; la validación por una persona nueva en
+  máquina limpia se ejecuta como parte del checklist de H0-T18.
 - **Descripción**: README de desarrollo (requisitos previos, `.env`, `make up`,
   URLs locales, cómo ejecutar tests — sin duplicar las SPEC, enlazándolas) y
   `CHANGELOG.md` inicial con la convención SemVer declarada (OPS-16 queda
