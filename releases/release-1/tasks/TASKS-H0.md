@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01, H0-T02, H0-T03 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T04 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -103,8 +103,14 @@ H0-T05 hasta cerrar H0-T02.
   `ruff` pasan sobre el paquete (con la config de H0-T11).
 - **Estimación**: M · **Tipo**: backend
 
-### H0-T04 — Bootstrap de Alembic con migración inicial vacía
+### H0-T04 — Bootstrap de Alembic con migración inicial vacía ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `771a500`). Verificado
+  contra PostgreSQL 16 efímero (docker): BD limpia → 503
+  `migrations: pending`; `alembic upgrade head` → 200; `alembic downgrade
+  base` → 503; re-upgrade → 200; BD parada → 503 `database: error`.
+  env.py toma la URL de la config (SEC-18) y loguea en JSON (OPS-17);
+  ruff + mypy --strict en verde (migrations/ incluido en ruff).
 - **Descripción**: configurar Alembic en `backend/migrations/` (async, URL desde
   la config de H0-T03) con una migración inicial vacía (sin tablas de negocio —
   eso es H1) y `downgrade` funcional. Completar `/health/ready` para que
