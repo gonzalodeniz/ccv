@@ -30,3 +30,6 @@ playwright-report/
 # SO, editores y configuración local de herramientas
 .DS_Store
 .claude/settings.local.json
+
+# TypeScript build info (artefacto de tsc -b)
+*.tsbuildinfo
