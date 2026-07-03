@@ -1,13 +1,18 @@
+import process from "node:process";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// En desarrollo local sin compose, /api se proxya al backend en :8000.
-// En el stack Docker es Traefik quien enruta /api al backend (DC-05, H0-T08).
+// Proxy /api del dev server: localhost en local, http://backend:8000 dentro
+// del compose (VITE_PROXY_TARGET, DC-05). En el stack, Traefik también
+// enruta /api directamente al backend (H0-T08).
+const proxyTarget = process.env.VITE_PROXY_TARGET ?? "http://localhost:8000";
+
 export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": proxyTarget,
     },
   },
   test: {

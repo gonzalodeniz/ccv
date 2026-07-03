@@ -1,0 +1,74 @@
+# Override de DESARROLLO (DC-05): hot-reload, puertos publicados, Swagger
+# activo (ENVIRONMENT=dev en .env) y dashboard de Traefik.
+# docker compose lo carga automáticamente junto a docker-compose.yml.
+services:
+  traefik:
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=contavecinos_web
+      - --entrypoints.web.address=:80
+      - --ping=true
+      # Dashboard solo en desarrollo (SPEC-007 §4)
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "80:80"
+      - "8090:8080" # dashboard
+
+  backend:
+    # Hot-reload: código montado y uvicorn --reload (1 worker en dev).
+    command:
+      [
+        "uvicorn",
+        "contavecinos.main:create_app",
+        "--factory",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+      ]
+    volumes:
+      - ../backend/src:/app/src:ro
+      - ../backend/migrations:/app/migrations:ro
+    ports:
+      - "8000:8000" # acceso directo a la API en dev
+
+  frontend:
+    # En dev el frontend es el dev server de Vite (HMR), no nginx.
+    # node:24 (glibc) coincide con el host linux: se reutiliza el
+    # node_modules del host montado; si falta, se instala una vez.
+    image: node:24
+    build: !reset null
+    working_dir: /app
+    command:
+      [
+        "sh",
+        "-c",
+        "[ -d node_modules/.bin ] || npm ci; exec npm run dev -- --host 0.0.0.0",
+      ]
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+    volumes:
+      - ../frontend:/app
+    ports:
+      - "5173:5173" # HMR directo
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 90s # npm ci solo si no hay node_modules
+    labels:
+      traefik.http.services.frontend.loadbalancer.server.port: "5173"
+
+  db:
+    ports:
+      - "5432:5432" # psql/IDE en dev

@@ -1,0 +1,125 @@
+# Stack ContaVecinos — base común (SPEC-007 §4).
+# Desarrollo: docker-compose.override.yml (DC-05). Producción: docker-compose.prod.yml (H11).
+# El servicio backup-runner de SPEC-007 §4 se incorpora en H9.
+name: contavecinos
+
+services:
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped # DC-03
+    mem_limit: 128m # DC-03 / PERF-10
+    security_opt:
+      - no-new-privileges:true # SEC-19
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=contavecinos_web
+      - --entrypoints.web.address=:80
+      - --ping=true
+      - --api.dashboard=false # solo dev (override); nunca en prod
+    ports:
+      - "80:80"
+    networks:
+      - web
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: ../backend
+    image: contavecinos-backend:dev
+    restart: unless-stopped
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    env_file: ../.env # DC-02: nada sensible en este YAML
+    networks:
+      - web
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy # DC-06
+      migrate:
+        condition: service_completed_successfully # DC-06: job explícito
+    healthcheck:
+      # OPS-19: readiness real (BD + migraciones); urlopen lanza si no es 2xx.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.backend.rule: PathPrefix(`/api`)
+      traefik.http.routers.backend.entrypoints: web
+      traefik.http.services.backend.loadbalancer.server.port: "8000"
+
+  migrate:
+    # DC-06: migraciones SOLO mediante este job explícito (alembic upgrade head);
+    # el backend jamás migra al arrancar.
+    build: ../backend
+    image: contavecinos-backend:dev
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    env_file: ../.env
+    networks:
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    image: contavecinos-frontend:dev
+    restart: unless-stopped
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - web
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    labels:
+      traefik.enable: "true"
+      # PathPrefix(`/api`) es más largo y gana prioridad automáticamente.
+      traefik.http.routers.frontend.rule: PathPrefix(`/`)
+      traefik.http.routers.frontend.entrypoints: web
+      traefik.http.services.frontend.loadbalancer.server.port: "8080"
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    shm_size: 128mb # SPEC-007 §4
+    env_file: ../.env # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
+    networks:
+      - internal # DC-01: db SOLO en internal; sin puertos publicados en base
+    volumes:
+      - pgdata:/var/lib/postgresql/data # DC-04
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"] # OPS-19
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  web: # DC-01: traefik ↔ frontend/backend
+  internal: # DC-01: backend ↔ db (y backup-runner en H9)
+    internal: true # sin salida al exterior
+
+volumes:
+  pgdata: # DC-04
+  letsencrypt: # DC-04: declarado para Traefik/ACME en producción (H11)
