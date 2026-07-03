@@ -7,7 +7,13 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   { ignores: ["dist", "coverage", "node_modules"] },
   {
-    files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "vite.config.ts", "playwright.config.ts", "eslint.config.js"],
+    files: [
+      "src/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+      "vite.config.ts",
+      "playwright.config.ts",
+      "eslint.config.js",
+    ],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     plugins: { "react-hooks": reactHooks },
     rules: { ...reactHooks.configs.recommended.rules },
