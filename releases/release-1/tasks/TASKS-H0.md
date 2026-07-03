@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T07, H0-T11, H0-T12 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T08, H0-T11, H0-T12 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -178,8 +178,19 @@ H0-T05 hasta cerrar H0-T02.
   proceso principal sin root.
 - **Estimación**: S · **Tipo**: infraestructura
 
-### H0-T08 — Docker Compose de desarrollo (traefik + backend + frontend + db)
+### H0-T08 — Docker Compose de desarrollo (traefik + backend + frontend + db) ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `e8ce6fc`). Verificado:
+  down+up deja 4/4 servicios healthy en 14 s con el job `migrate` en
+  exit 0; `http://localhost/` sirve el frontend y `/api/v1/health[/ready]`
+  responde 200 vía Traefik; `db` sin respuesta desde la red `web` y
+  accesible desde `internal` (contenedores de prueba); dashboard solo en
+  dev (8090); hot-reload backend (`--reload` + código montado) y vite dev
+  server con HMR en 5173. Incidencias del entorno resueltas: el DNS de
+  Docker en WSL no resuelve desde contenedores (por eso el dev server
+  reutiliza el node_modules del host, imagen node:24 glibc), y el puerto
+  80 lo ocupaba el stack `reserva-traefik-test` (retirado con
+  autorización del propietario).
 - **Descripción**: `deploy/docker-compose.yml` + `docker-compose.override.yml`
   de desarrollo con los cuatro servicios de H0 (el `backup-runner` de SPEC-007
   §4 queda para H9). Debe cumplir: redes separadas `web`/`internal` con `db`
