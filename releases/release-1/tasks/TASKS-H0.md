@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T06 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T07 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -162,8 +162,13 @@ H0-T05 hasta cerrar H0-T02.
   usuario no root; tamaño registrado en la salida de CI y ≤ 300 MiB.
 - **Estimación**: S · **Tipo**: infraestructura
 
-### H0-T07 — Dockerfile del frontend (build → nginx-unprivileged)
+### H0-T07 — Dockerfile del frontend (build → nginx-unprivileged) ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `3b13b20`). Verificado:
+  imagen construida (22 MiB); página placeholder servida con título
+  "ContaVecinos"; fallback SPA → 200 en rutas arbitrarias; Cache-Control
+  `immutable` en /assets/ con hash y `no-cache` en HTML (PERF-18);
+  proceso `uid=101(nginx)` con `no-new-privileges:true` (SEC-19).
 - **Descripción**: `frontend/Dockerfile` multi-stage: build Vite → imagen
   `nginx-unprivileged` sirviendo estáticos, sin root (SEC-19), con caché
   inmutable para activos con hash (prepara PERF-18).
