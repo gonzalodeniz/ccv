@@ -4,9 +4,48 @@ Contabilidad web para comunidades de vecinos pequeñas y autogestionadas.
 Alcance derivado del análisis del libro real `Libro_de_Contabilidad_2025.xlsm`
 (comunidad de 3 pisos, partida doble simplificada).
 
-> **Estado del proyecto**: especificaciones aprobadas y plan de la release 1
-> derivado (pendiente de aprobación). No existe todavía código. Siguiente paso
-> del ciclo SDD: aprobar el plan y el backlog de H0, y arrancar el hito H0.
+> **Estado del proyecto**: hito **H0 (walking skeleton)** en ejecución —
+> estado detallado en `releases/release-1/tasks/TASKS-H0.md`. El stack de
+> desarrollo completo (Traefik + FastAPI + React + PostgreSQL) ya levanta con
+> `make up`.
+
+## Desarrollo
+
+### Requisitos previos
+
+- **Docker** con Compose v2 (todo el stack corre en contenedores).
+- **make**.
+- Para trabajar fuera de los contenedores: **uv** (backend Python 3.12) y
+  **Node 24 LTS** con npm (frontend; hay `.nvmrc` — `nvm use`). Toolchain
+  fijado en `specs/SPEC-007-tecnico.md` §1.
+
+### Arranque
+
+```bash
+cp .env.example .env   # rellena los <GENERAR> según los comentarios del fichero
+make up                # levanta traefik + backend + frontend + db y aplica migraciones
+```
+
+URLs locales (override de desarrollo):
+
+| URL | Qué es |
+|---|---|
+| http://localhost | Aplicación (frontend vía Traefik; `/api` → backend) |
+| http://localhost:8000/api/v1/docs | Swagger (solo con `ENVIRONMENT=dev`) |
+| http://localhost:5173 | Vite dev server con HMR |
+| http://localhost:8090 | Dashboard de Traefik (solo dev) |
+| localhost:5432 | PostgreSQL (solo dev) |
+
+### Comandos habituales
+
+`make help` lista todo. Los esenciales: `make lint` (ruff + mypy --strict +
+eslint + prettier), `make test` (pytest con puerta de cobertura ≥90 % +
+vitest), `make coverage`, `make test-e2e` (Playwright sobre stack efímero),
+`make audit` (pip-audit + npm audit + trivy, SEC-26), `make migrate` /
+`make migration m="mensaje"`, `make logs s=backend`, `make down`.
+
+Los objetivos de hitos futuros (`seed`, `backup`, `restore`, `prod-up`)
+existen pero fallan con un mensaje que indica el hito que los habilita.
 
 ## Organización documental
 
@@ -16,7 +55,8 @@ Alcance derivado del análisis del libro real `Libro_de_Contabilidad_2025.xlsm`
 | `releases/release-1/PLAN.md` | Plan de implementación de la release 1 (hitos H0–H12, trazabilidad, decisiones pendientes) |
 | `releases/release-1/tasks/` | Backlogs de tareas por hito (`TASKS-H0.md`, …) |
 | `CLAUDE.md` | Metodología SDD, cadena SPEC → PLAN → TASKS, reglas para agentes y convenciones |
-| `docs/` | Documentación no normativa (ADR, runbook — se puebla a partir del hito H0) |
+| `docs/adr/` | Architecture Decision Records (ADR-01..04) |
+| `CHANGELOG.md` | Cambios por versión (SemVer, OPS-16) |
 
 ## Especificaciones
 
