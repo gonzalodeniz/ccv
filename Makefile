@@ -72,9 +72,9 @@ coverage: ## Cobertura con umbral 90 % — falla por debajo (TST-01/02)
 	$(BACKEND) pytest
 	$(NPM) run coverage
 
-test-e2e: ## e2e Playwright sobre stack efímero (test de humo desde H0-T14)
-	$(COMPOSE) up -d --build
-	$(NPM) run test:e2e
+test-e2e: ## e2e Playwright sobre stack efímero (espera healthchecks, DC-06)
+	$(COMPOSE) up -d --build --wait --wait-timeout 240
+	$(NPM) run test:e2e || { $(COMPOSE) down; exit 1; }
 	$(COMPOSE) down
 
 backup: ## Copia de seguridad manual [disponible en H9]

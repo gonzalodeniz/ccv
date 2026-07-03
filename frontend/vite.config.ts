@@ -17,6 +17,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Solo tests unitarios de src/; los e2e/ los ejecuta Playwright.
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
     coverage: {
       provider: "v8",
