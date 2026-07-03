@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T07 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T07, H0-T11, H0-T12 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -231,8 +231,18 @@ H0-T05 hasta cerrar H0-T02.
   los diferidos devuelven código de error y mensaje con el hito.
 - **Estimación**: M · **Tipo**: infraestructura
 
-### H0-T11 — Tooling de calidad del backend (puertas activas desde el inicio)
+### H0-T11 — Tooling de calidad del backend (puertas activas desde el inicio) ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `964dabe`). Verificado:
+  17 tests unitarios reales (config/SEC-18, logging JSON/OPS-17, health y
+  todas las ramas de readiness con engine stub, Swagger off en prod);
+  cobertura **100 %** líneas y ramas; puerta `fail_under=90` activa y
+  probada (exit 1 al 69 % deseleccionando tests, revertido); ruff +
+  mypy --strict en verde. La verificación usó los comandos subyacentes
+  (`uv run pytest`, `uv run ruff`, `uv run mypy`); el cableado de
+  `make lint`/`make coverage` llega en H0-T10. Nota: `create_app` pasó a
+  patrón factory de uvicorn (Dockerfile actualizado y reverificado) para
+  eliminar la construcción de la app en el import.
 - **Descripción**: configurar `ruff` + `ruff format` (CLAUDE.md), `mypy
   --strict`, `pytest` con `pytest-cov`, `--cov-branch` y `fail_under = 90` en
   `pyproject.toml` (TST-01 activo desde H0 aunque el código sea mínimo), y los
@@ -246,8 +256,15 @@ H0-T05 hasta cerrar H0-T02.
   (verificado una vez y revertido).
 - **Estimación**: M · **Tipo**: CI/CD
 
-### H0-T12 — Tooling de calidad del frontend
+### H0-T12 — Tooling de calidad del frontend ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `9d85583`). Verificado:
+  ESLint 9 + Prettier en verde; 5 tests RTL del componente placeholder
+  (título, disponible, fallo de red, error HTTP, en vuelo); cobertura
+  **100 %** con threshold lines=90 en vite.config.ts; exclusiones
+  comentadas y justificadas (solo `main.tsx` —cubierto por e2e en
+  H0-T14— y `src/test/**`); puerta probada (exit 1 al incluir main.tsx).
+  El cableado a `make lint`/`make coverage` llega en H0-T10.
 - **Descripción**: configurar ESLint + Prettier y Vitest con proveedor v8 y
   umbral 90 % en `vite.config.ts` (TST-02), con la lista de exclusiones
   explícita y justificada (solo ficheros generados/arranque); test real del
