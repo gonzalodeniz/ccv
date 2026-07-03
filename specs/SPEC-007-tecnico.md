@@ -3,14 +3,15 @@
 | Campo | Valor |
 |---|---|
 | Estado | Aprobada |
-| Versión | 1.1 |
-| Fecha | 2026-07-02 |
+| Versión | 1.2 |
+| Fecha | 2026-07-03 |
 | Dependencias | Todas |
 
 | Versión | Fecha | Cambio | Impacto en otras SPEC |
 |---|---|---|---|
 | 1.0 | 2026-07-02 | Versión inicial aprobada | — |
 | 1.1 | 2026-07-02 | §3: se añade el directorio `releases/` (planes y backlogs por release) a la estructura del repositorio | Ninguno |
+| 1.2 | 2026-07-03 | §1: toolchain fijado — **uv** como gestor de dependencias Python (lockfile `uv.lock`) y **Node 24 LTS + npm** para el frontend (H0-T02, aprobado por el propietario). §3: se añade `docs/` (ADR y documentación no normativa) | Ninguno (SPEC-009/SEC-26 ya asumen `npm audit`) |
 
 ## 1. Stack tecnológico
 
@@ -19,6 +20,7 @@
 | Componente | Elección | Justificación |
 |---|---|---|
 | Lenguaje | **Python 3.12** | Requisito del proyecto |
+| Dependencias | **uv** (lockfile `uv.lock`; fija también la versión de Python) | Resolución determinista y rápida en CI; `pyproject.toml` estándar PEP 621 compartido con ruff/mypy/pytest |
 | Framework | **FastAPI** | OpenAPI nativo (API-first, RN-02), async, Pydantic |
 | ORM | SQLAlchemy 2.x (async) + asyncpg | Tipado, rendimiento (PERF-12) |
 | Migraciones | **Alembic** | Estándar del equipo |
@@ -36,6 +38,7 @@ solo si aparece necesidad real (YAGNI). El contrato de API (`202` + task id) no 
 
 | Componente | Elección |
 |---|---|
+| Toolchain | **Node 24 LTS + npm** (lockfile `package-lock.json`; coherente con `npm audit` en `make audit` y CI, SEC-26) |
 | Framework | **React 18 + TypeScript + Vite** |
 | UI kit | Componentes propios con tokens Atlassian (SPEC-004) — evaluar `@atlaskit/*` si la licencia lo permite |
 | Estado servidor | TanStack Query |
@@ -81,6 +84,7 @@ Reglas:
 contavecinos/
 ├── CLAUDE.md
 ├── specs/                    # Estas especificaciones (transversales a releases)
+├── docs/                     # No normativo: ADR (docs/adr/), runbook (SPEC-010 §4)
 ├── releases/                 # Un directorio por release: release-N/
 │   └── release-N/
 │       ├── PLAN.md           # Plan de implementación de la release

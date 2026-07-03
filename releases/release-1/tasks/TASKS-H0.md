@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01 |
+| Estado | **En ejecución** — completadas: H0-T01, H0-T02 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -58,8 +58,13 @@ H0-T05 hasta cerrar H0-T02.
   `git status` limpio tras un build local no muestra artefactos sin ignorar.
 - **Estimación**: S · **Tipo**: infraestructura
 
-### H0-T02 — Aclarar SPEC-007: gestor de dependencias Python y toolchain Node
+### H0-T02 — Aclarar SPEC-007: gestor de dependencias Python y toolchain Node ✅
 
+- **Estado**: **Completada** (2026-07-03). Decisión aprobada por el
+  propietario: **uv** (lockfile `uv.lock`) para Python 3.12 y **Node 24 LTS +
+  npm** (lockfile `package-lock.json`) para el frontend. SPEC-007 actualizada
+  a **v1.2** (tabla de versiones + §1; de paso, §3 incorpora `docs/`).
+  npm se elige además porque SPEC-007 §5 y SEC-26 ya nombran `npm audit`.
 - **Descripción**: SPEC-007 fija Python 3.12 y React+Vite pero **no especifica**
   el gestor de dependencias/lockfile de Python (uv, poetry, pip-tools…) ni la
   versión de Node y su gestor (npm/pnpm). Proponer opción técnica justificada y
@@ -68,8 +73,9 @@ H0-T05 hasta cerrar H0-T02.
   CLAUDE.md: dependencias nuevas se anotan en SPEC-007).
 - **Requisitos**: SPEC-007 §1 (hueco); proceso SDD de CLAUDE.md.
 - **Dependencias**: ninguna. **Bloquea** H0-T03 y H0-T05.
-- **Criterio de aceptación**: SPEC-007 versionada (v1.1) nombra herramienta y
-  versiones exactas de Python y Node; el propietario ha dado el visto bueno.
+- **Criterio de aceptación**: SPEC-007 versionada (v1.2; el backlog decía v1.1
+  pero esa versión la consumió la reorganización documental) nombra herramienta
+  y versiones exactas de Python y Node; el propietario ha dado el visto bueno.
 - **Estimación**: S · **Tipo**: documentación
 
 ### H0-T03 — Esqueleto del backend FastAPI
@@ -378,7 +384,7 @@ con **todas** las casillas marcadas con evidencia (H0-T18):
       TST-11.
 - [ ] `make test-e2e` reproducible dos veces seguidas sin residuos.
 - [ ] ADR-01..04 registrados en `docs/adr/` y coherentes con SPEC-007 §7.
-- [ ] SPEC-007 actualizada (v1.1) con el toolchain decidido en H0-T02.
+- [ ] SPEC-007 actualizada (v1.2) con el toolchain decidido en H0-T02.
 - [ ] README de desarrollo validado por un arranque desde cero; `CHANGELOG.md`
       con convención SemVer — OPS-16.
 - [ ] Todos los commits del hito referencian IDs de requisito (convención
