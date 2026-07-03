@@ -40,3 +40,6 @@ def get_settings() -> Settings:
     # Los campos requeridos llegan del entorno en runtime (pydantic-settings);
     # mypy no puede saberlo y exige kwargs. Si faltan, ValidationError al arrancar.
     return Settings()  # type: ignore[call-arg]
+
+# Error deliberado para verificar la puerta de lint del CI (H0-T15):
+import os  
