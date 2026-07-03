@@ -44,4 +44,6 @@ def create_app() -> FastAPI:
     return app
 
 
-app = create_app()
+# Sin instancia a nivel de módulo: la app se construye con el patrón factory
+# (`uvicorn contavecinos.main:create_app --factory`), evitando efectos
+# colaterales en el import (12-factor; facilita tests con entorno controlado).

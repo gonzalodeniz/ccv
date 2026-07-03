@@ -17,6 +17,9 @@ dependencies = [
 dev = [
     "ruff>=0.8",
     "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "httpx>=0.28",
 ]
 
 [build-system]
@@ -36,8 +39,22 @@ src = ["src"]
 # N nomenclatura, ANN anotaciones (apoya mypy --strict), RUF reglas propias.
 select = ["E", "F", "I", "UP", "B", "S", "N", "ANN", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# pytest usa `assert` por diseño; S101 no aplica a los tests.
+"tests/**" = ["S101"]
+
 [tool.mypy]
 strict = true
 python_version = "3.12"
 mypy_path = "src"
 packages = ["contavecinos"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# TST-01: cobertura de líneas y ramas siempre activa; falla bajo el umbral.
+addopts = "--cov=contavecinos --cov-branch --cov-report=term-missing"
+
+[tool.coverage.report]
+fail_under = 90
+# TST-03: prohibido excluir código de cobertura sin justificación revisada.
+show_missing = true

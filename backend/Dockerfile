@@ -41,5 +41,5 @@ ENV PATH="/app/.venv/bin:$PATH" \
 USER app
 EXPOSE 8000
 
-# 2 workers Uvicorn (SPEC-007 §4).
-CMD ["uvicorn", "contavecinos.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+# 2 workers Uvicorn (SPEC-007 §4), app construida por factory (sin efectos en import).
+CMD ["uvicorn", "contavecinos.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
