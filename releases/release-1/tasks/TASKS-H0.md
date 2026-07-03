@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T08, H0-T11, H0-T12 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T12 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -210,8 +210,15 @@ H0-T05 hasta cerrar H0-T02.
   alcanzable desde la red `web` (verificado con un contenedor de prueba).
 - **Estimación**: L · **Tipo**: infraestructura
 
-### H0-T09 — `.env.example` y gestión de secretos de desarrollo
+### H0-T09 — `.env.example` y gestión de secretos de desarrollo ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `90cbc45`). Verificado:
+  `.env` generado desde el example rellenando los `<GENERAR>` con
+  `openssl rand -hex 32` según sus comentarios; `make clean` + `make up`
+  deja el stack 4/4 healthy con las credenciales nuevas y readiness 200.
+  Sin valores reales en el repo (`.env` ignorado, comprobado con
+  `git check-ignore`). Incluye también las variables `POSTGRES_*` del
+  servicio db, documentadas.
 - **Descripción**: completar `.env.example` con **todas** las variables de
   SPEC-007 §6 (`DATABASE_URL`, `SECRET_KEY`, `ENCRYPTION_KEY`,
   `BACKUP_PASSPHRASE`, `ENVIRONMENT`, `ALLOWED_HOSTS`, `SESSION_TTL_MINUTES`,
@@ -225,8 +232,20 @@ H0-T05 hasta cerrar H0-T02.
   (revisión del diff + patrón en `.gitignore`).
 - **Estimación**: S · **Tipo**: seguridad
 
-### H0-T10 — Makefile con los objetivos de SPEC-007 §5
+### H0-T10 — Makefile con los objetivos de SPEC-007 §5 ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `5e7344e`). Verificado
+  objetivo a objetivo: operativos con exit 0 (help autodocumentado, up,
+  down, logs, ps, build, migrate, migration —revisión de prueba generada
+  y retirada—, lint, test, coverage, audit, clean; shell/dbshell probados
+  vía exec); diferidos con exit 2 y mensaje del hito (seed, backup,
+  restore, prod-up/down). **La puerta `make audit` (SEC-26) detectó 2
+  críticas + 1 alta reales en vitest/vite → actualizados a vitest 4 /
+  vite 7 / plugin-react 5 (SEC-28), npm audit a 0.** Trivy con
+  `--ignore-unfixed` documentado (CVE perl-base en python:3.12-slim con
+  fix_deferred, sin parche accionable). `test-e2e` orquesta el stack y
+  delega en `npm run test:e2e`: su verificación final llega con el humo
+  de H0-T14.
 - **Descripción**: implementar el Makefile autodocumentado (`make help` por
   defecto) con todos los objetivos de SPEC-007 §5. Operativos en H0: `help`,
   `up`, `down`, `logs`, `ps`, `build`, `migrate`, `migration`, `shell`,
