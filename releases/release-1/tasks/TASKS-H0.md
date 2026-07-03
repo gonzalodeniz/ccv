@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01, H0-T02 |
+| Estado | **En ejecución** — completadas: H0-T01, H0-T02, H0-T03 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -78,8 +78,16 @@ H0-T05 hasta cerrar H0-T02.
   y versiones exactas de Python y Node; el propietario ha dado el visto bueno.
 - **Estimación**: S · **Tipo**: documentación
 
-### H0-T03 — Esqueleto del backend FastAPI
+### H0-T03 — Esqueleto del backend FastAPI ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `256d056`). Verificado:
+  uvicorn arranca; `GET /api/v1/health` → 200 `{"status":"ok"}`;
+  `GET /api/v1/health/ready` → 503 sin BD (sin detalles internos en la
+  respuesta; traza solo en log); todas las líneas de log validadas como
+  JSON (incl. loggers de uvicorn); `ruff check`, `ruff format --check` y
+  `mypy --strict` en verde. Un único `type: ignore[call-arg]` justificado
+  en `get_settings()` (patrón pydantic-settings). Tests unitarios de
+  `/health` quedan en H0-T11 según este backlog.
 - **Descripción**: crear `backend/` con la estructura hexagonal de SPEC-007 §2
   (`api/v1`, `core/`, `domain/`, `services/`, `repositories/`, `schemas/`,
   `tasks/`, `main.py`) **vacía de lógica de negocio**; configuración 12-factor
