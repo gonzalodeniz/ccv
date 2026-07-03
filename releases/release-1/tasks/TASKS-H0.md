@@ -4,7 +4,7 @@
 |---|---|
 | Release | 1 |
 | Hito | H0 — Walking skeleton e infraestructura base (`releases/release-1/PLAN.md` §2) |
-| Estado | **En ejecución** — completadas: H0-T01..H0-T04 |
+| Estado | **En ejecución** — completadas: H0-T01..H0-T06 |
 | Fecha | 2026-07-02 |
 | Fuentes | `releases/release-1/PLAN.md` (H0, matriz §3), SPEC-007 §2–§6, SPEC-005 (SEC-18, SEC-19, SEC-26), SPEC-010 (OPS-16, OPS-17, OPS-19), SPEC-009 §5 (TST-11) |
 
@@ -123,8 +123,14 @@ H0-T05 hasta cerrar H0-T02.
   de migrar y 200 después.
 - **Estimación**: S · **Tipo**: backend
 
-### H0-T05 — Esqueleto del frontend React + TypeScript + Vite
+### H0-T05 — Esqueleto del frontend React + TypeScript + Vite ✅
 
+- **Estado**: **Completada** (2026-07-03, commits `530157f` + `049319e`).
+  Verificado: `npm run build` (tsc -b + vite) sin errores de tipos, bundle
+  79,45 kB gzip (≤ 300 KiB, PERF-18); página servida en dev con título
+  "ContaVecinos" y proxy `/api` devolviendo el health del backend
+  (`{"status":"ok"}` HTTP 200 a través de vite). Node 24 LTS instalado vía
+  nvm y fijado con `.nvmrc` + `engines`. Sin tokens de diseño ni shell.
 - **Descripción**: crear `frontend/` con Vite + React 18 + TypeScript estricto,
   React Router y TanStack Query instalados (SPEC-007 §1) pero con una única
   página placeholder ("ContaVecinos — en construcción") que consulta
@@ -137,8 +143,14 @@ H0-T05 hasta cerrar H0-T02.
   tipos; la página se sirve en dev y muestra el estado del health del backend.
 - **Estimación**: S · **Tipo**: frontend
 
-### H0-T06 — Dockerfile del backend (multi-stage, no root)
+### H0-T06 — Dockerfile del backend (multi-stage, no root) ✅
 
+- **Estado**: **Completada** (2026-07-03, commit `c695bd4`). Verificado:
+  imagen construida (**64 MiB ≤ 300 MiB**, PERF-11); `docker inspect` →
+  usuario `app`; proceso en contenedor `uid=10001(app)`; arranca con
+  `no-new-privileges:true`; `/health` → 200 con 2 workers; extra:
+  Swagger 404 con `ENVIRONMENT=prod` (SEC-14). El registro del tamaño en
+  la salida de CI queda cableado en H0-T15.
 - **Descripción**: `backend/Dockerfile` multi-stage sobre `python:3.12-slim`,
   usuario `app` con UID fijo, sin root (SEC-19), preparado para
   `no-new-privileges` y FS de solo lectura donde sea posible; entrypoint
